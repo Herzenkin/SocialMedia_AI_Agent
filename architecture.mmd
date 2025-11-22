@@ -1,0 +1,40 @@
+flowchart TD
+    User([User]) --> |Task Request| AgentLoop
+
+    subgraph "The Agent (agent.py)"
+        AgentLoop{Agent Loop}
+        Memory[(Working Memory)]
+        Gemini[Gemini API]
+        Tools[Tool Registry]
+        PostTool[generate_linkedin_post]
+        CritiqueTool[critique_post]
+    end
+
+    subgraph "The RAG (rag.py)"
+        RAGTool[rag_search]
+        Index[ColQwen2 Index]
+        VLM[Qwen2-VL Model]
+    end
+
+    %% Orchestration Flow
+    AgentLoop --> |1. Reasoning & Plan| Gemini
+    Gemini --> |2. JSON Command| AgentLoop
+    AgentLoop --> |3. Execute Tool| Tools
+
+    %% Tool Execution
+    Tools <--> |Execute| RAGTool
+    Tools <--> |Execute| PostTool
+    Tools <--> |Execute| CritiqueTool
+
+    %% RAG search Logic
+    RAGTool --> |Query| Index
+    Index --> |Retrieve Image| VLM
+    VLM --> |Visual Analysis| Memory
+
+    %% Content Generation Logic
+    PostTool <--> |Read/Write| Memory
+    CritiqueTool <--> |Read/Write| Memory
+
+    %% Feedback
+    Tools --> |4. Execution Result| AgentLoop
+    AgentLoop --> |5. Final Output| User

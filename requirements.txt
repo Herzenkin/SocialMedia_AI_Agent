@@ -1,0 +1,8 @@
+byaldi
+pdf2image
+qwen-vl-utils
+transformers
+bitsandbytes
+peft
+requests
+torch
