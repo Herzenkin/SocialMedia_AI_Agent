@@ -222,7 +222,7 @@ def query_with_rag(
         vl_processor: Any,
         pdf_images: Dict[int, List[Image]],
         device: str,
-        retrieval_top_k: int = 3,
+        retrieval_top_k: int = 2,
         max_new_tokens: int = 500
 ) -> str:
     """
@@ -241,7 +241,7 @@ def query_with_rag(
         vl_processor (Any): the Qwen2-VL processor.
         pdf_images (Dict[int, List[Image]]): the in-memory dictionary of document images.
         device (str): the compute device to run the model on.
-        retrieval_top_k (int): number of relevant pages to retrieve. Defaults to 3.
+        retrieval_top_k (int): number of relevant pages to retrieve. Defaults to 2.
         max_new_tokens (int): maximum length of the generated response. Defaults to 500.
 
     Returns:
@@ -250,8 +250,6 @@ def query_with_rag(
     if not text_query or text_query == "None":
         print("Error: Received empty or None query.")
         return "Error: No query provided for search. Please retry with a valid query."
-
-    print(f"Querying: '{text_query}'")
 
     # Retrieve relevant images
     try:

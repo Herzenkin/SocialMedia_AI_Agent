@@ -86,7 +86,7 @@ def generate_linkedin_post_tool(context: str, query: str, critique_notes: str = 
     Returns:
         str: JSON string containing the 'post_draft'.
     """
-    print(f"  - [Tool Call: generate_linkedin_post] Query: {query}")
+    print(f"\n  - [Tool Call: generate_linkedin_post] Query: {query}")
 
     # Defining "Social Media Manager" persona
     system_prompt = """
@@ -96,12 +96,12 @@ def generate_linkedin_post_tool(context: str, query: str, critique_notes: str = 
     Guidelines:
     - Strong hook.
     - Explain the core concept from context.
-    - Mention "Ciklum AI Academy" and ensure you included the tag "@Ciklum".
+    - Mention "@Ciklum GenAI Academy".
     - No emojis/hashtags.
 
     MANDATORY FOOTER:
     - At the very end of the post, add a new paragraph stating: 
-      "This post was completely generated with an AI Agent using Multimodal RAG system (ColQwen2 + Qwen2-VL) and Gemini 2.5 Flash.
+      "* This post is completely generated with an AI Agent using Multimodal RAG system (ColQwen2 + Qwen2-VL) and Gemini 2.5 Flash.
       This agent is capable of performing autonomous reasoning, taking meaningful tool-based actions, and reflecting on its own decisions and performance."
 
     Respond ONLY with JSON: {"post_draft": "text..."}
@@ -128,7 +128,7 @@ def critique_post_tool(post_draft: str) -> str:
     Returns:
         str: JSON string containing 'critique_notes' with new suggestions or 'APPROVED'.
     """
-    print("  - [Tool Call: critique_post] Reviewing draft...")
+    print("\n  - [Tool Call: critique_post] Reviewing draft...")
 
     # Defining "Critique" persona
     system_prompt = """
@@ -136,9 +136,9 @@ def critique_post_tool(post_draft: str) -> str:
     Checklist: 
     1. 5-7 sentences? 
     2. Strong hook? 
-    3. Mentions 'Ciklum AI Academy' AND '@Ciklum'? 
+    3. Mentions '@Ciklum GenAI Academy'? 
     4. No emojis? 
-    5. Contains the specific AI Agent footer explanation?
+    5. Contains the specific AI Agent footer containing explanation about generated nature of this post?
 
     Respond ONLY with JSON: {"critique_notes": "notes..."} OR {"critique_notes": "APPROVED"}
     """
@@ -184,13 +184,15 @@ def run_agent_loop(user_query: str, retrieval_components, generation_components)
     - rag_search: {"name": "rag_search", "args": {"query": "string"}}
     - generate_linkedin_post: {"name": "generate_linkedin_post", "args": {"query": "string"}}
     - critique_post: {"name": "critique_post", "args": {"post_draft": "string"}}
-    - finish: {"name": "finish", "args": {"final_post": "The final approved text string"}}
+    - finish: {"name": "finish", "args": {"final_post": "The final approved text string with mandatory footer"}}
 
     Respond ONLY with JSON: {"thought": "Reasoning...", "tool_call": {"name": "...", "args": {...}}}
     """
 
     # Wraps the RAG search results into JSON string format expected by the Agent
     def rag_search_wrapper(query):
+        print(f"\n  - [Tool Call: rag_search] Query: {query}")
+
         search_results = rag.rag_search(query, retrieval_components, generation_components)
         return json.dumps(search_results)
 
@@ -210,7 +212,7 @@ def run_agent_loop(user_query: str, retrieval_components, generation_components)
 
     while turn < max_turns:
         turn += 1
-        print(f"--- AGENT THINKING (Turn {turn}) ---")
+        print(f"\n--- AGENT THINKING (Turn {turn}) ---")
 
         # Processing the current iteration of Agent command execution to Gemini
         agent_response_json = call_gemini_with_prompt(orchestrator_system_prompt, current_prompt, conversation_history)
@@ -271,7 +273,7 @@ def run_agent_loop(user_query: str, retrieval_components, generation_components)
             try:
                 # Executing the selected Agent Tool
                 result_json = tool_registry[tool_name](**args)
-                print(f"  - Result: {str(result_json)[:250]}...")
+                print(f"\n  - Result: {str(result_json)[:500]}...")
 
                 # Updating working memory with Agent Tool results
                 try:
